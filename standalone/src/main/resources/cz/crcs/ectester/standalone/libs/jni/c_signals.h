@@ -4,11 +4,6 @@
 #include <setjmp.h>
 #include <signal.h>
 
-#ifdef __cplusplus
-extern "C"
-{
-#endif
-
 #define TIMEOUT 5
 
 /**
@@ -41,39 +36,18 @@ jobject get_siginfo(JNIEnv *env);
 							if (!sigsetjmp(*get_jmpbuf(), 1))
 #define SIG_CATCH() deinit_signals();
 #define SIG_DEINIT() deinit_signals();
-#ifdef __cplusplus
 #define SIG_HANDLE(env) do { \
-					jobject siginfo = get_siginfo(env); \
-					if (siginfo != NULL) { \
-						jclass sigexception_class = env->FindClass("cz/crcs/ectester/standalone/libs/jni/SignalException"); \
-						jmethodID new_sigexception = env->GetMethodID(sigexception_class, "<init>", "(Lcz/crcs/ectester/standalone/libs/jni/SigInfo;)V"); \
-						jobject sigexception = env->NewObject(sigexception_class, new_sigexception, siginfo); \
-						env->Throw((jthrowable) sigexception); \
-					} \
-					if (get_timedout()) { \
-						jclass timeoutexception_class = env->FindClass("cz/crcs/ectester/standalone/libs/jni/TimeoutException"); \
-						env->ThrowNew(timeoutexception_class, "Operation timed out."); \
-					} \
-} while (0)
-#else
-#define SIG_HANDLE(env) do { \
-					jobject siginfo = get_siginfo(env); \
-					if (siginfo != NULL) { \
-						jclass sigexception_class = (*env)->FindClass(env, "cz/crcs/ectester/standalone/libs/jni/SignalException"); \
-						jmethodID new_sigexception = (*env)->GetMethodID(env, sigexception_class, "<init>", "(Lcz/crcs/ectester/standalone/libs/jni/SigInfo;)V"); \
-						jobject sigexception = (*env)->NewObject(env, sigexception_class, new_sigexception, siginfo); \
-						(*env)->Throw(env, sigexception); \
-					} \
-					if (get_timedout()) { \
-						jclass timeoutexception_class = (*env)->FindClass(env, "cz/crcs/ectester/standalone/libs/jni/TimeoutException"); \
-						(*env)->ThrowNew(env, timeoutexception_class, "Operation timed out."); \
-					} \
-} while (0)
-#endif
+							jobject siginfo = get_siginfo(env); \
+							if (siginfo != NULL) { \
+								jclass sigexception_class = (*env)->FindClass(env, "cz/crcs/ectester/standalone/libs/jni/SignalException"); \
+								jmethodID new_sigexception = (*env)->GetMethodID(env, sigexception_class, "<init>", "(Lcz/crcs/ectester/standalone/libs/jni/SigInfo;)V"); \
+								jobject sigexception = (*env)->NewObject(env, sigexception_class, new_sigexception, siginfo); \
+								(*env)->Throw(env, sigexception); \
+							} \
+							if (get_timedout()) { \
+								jclass timeoutexception_class = (*env)->FindClass(env, "cz/crcs/ectester/standalone/libs/jni/TimeoutException"); \
+								(*env)->ThrowNew(env, timeoutexception_class, "Operation timed out."); \
+							} \
+						} while (0)
 #define SIG_CATCH_HANDLE(env) SIG_CATCH(); \
 							  SIG_HANDLE(env)
-
-
-#ifdef __cplusplus
-}
-#endif
