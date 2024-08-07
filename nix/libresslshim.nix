@@ -1,8 +1,6 @@
-{
-   pkgs
-  , libressl
-}:
-with pkgs; stdenv.mkDerivation rec {
+{ pkgs, libressl }:
+with pkgs;
+stdenv.mkDerivation rec {
   name = "LibreSSLShim";
   src = ../standalone/src/main/resources/cz/crcs/ectester/standalone/libs/jni;
 
